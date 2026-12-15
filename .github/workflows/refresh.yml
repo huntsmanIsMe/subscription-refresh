@@ -65,3 +65,19 @@ jobs:
             -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
             commit -m 'Refresh subscription'
           git push origin HEAD:main
+      - name: Push the refreshed subscription to AtomGit
+        env:
+          ATOMGIT_PUSH_TOKEN: ${{ secrets.ATOMGIT_PUSH_TOKEN }}
+          GIT_TERMINAL_PROMPT: '0'
+        shell: bash
+        run: |
+          if [[ -z "$ATOMGIT_PUSH_TOKEN" ]]; then
+            echo 'The ATOMGIT_PUSH_TOKEN repository secret is missing.' >&2
+            exit 1
+          fi
+          auth="$(printf '%s:%s' 'gcw_rz6YHPki' "$ATOMGIT_PUSH_TOKEN" | base64 -w 0)"
+          echo "::add-mask::$auth"
+          export GIT_CONFIG_COUNT=1
+          export GIT_CONFIG_KEY_0='http.https://gitcode.com/.extraheader'
+          export GIT_CONFIG_VALUE_0="Authorization: Basic $auth"
+          git push https://gitcode.com/gcw_rz6YHPki/subscription-refresh.git HEAD:refs/heads/main
